@@ -83,10 +83,47 @@ then the CDN needs ~1–2 min. Verify with a cache-busting query:
 `https://www.modelscope.ai/studios/Airnomics/his-tree` — content is re-uploaded by hand;
 it will lag behind the mirror until someone re-syncs it.
 
-## 7. `pch publish` (Patch.gg project publish)
+## 7. Publish on Patch (the real release path)
 
-Only when the user explicitly asks, and only from the Windows PC (`pch` CLI is not usable
-from the VM). Project page: `https://patch.gg/airnomics/his-tree`.
+`pch` (Patch CLI, `@patchgg/cli`) is the supported way to ship a browser game on Patch. It is
+signed in on the claw VM as `@airnomics` (API key, read+publish).
+
+```bash
+pch whoami                       # signed in?
+pch init --project airnomics/his-tree --version 0.1.2 --files dist --channel public --force
+pch validate                     # ✓ owner/slug@version · web_game · sandboxed · 1072 files, 84 MB
+git add patch.json && git commit  # the release records its commit: publish refuses uncommitted files
+pch publish --changelog "…player-facing words…"
+```
+
+What `pch publish` does: hashes the folder → uploads only what Patch lacks → tags the
+commit (`v0.1.2`) → checks the files → goes live on the public channel. It needs the source
+committed first (`uncommitted_changes` otherwise). It does **not** push to git — the source
+push is separate (`git push` / `pch push` for >100 MB).
+
+**A cover is required** (a game cannot go live without one):
+
+```bash
+pch covers make airnomics/his-tree --shape both --subject "<direction, ≤80 chars>" \
+    --still frame1.png --still frame2.png --takes 3 --wait
+pch covers set airnomics/his-tree <take-id> --as cover
+pch covers set airnomics/his-tree <tall-take-id> --as tall_cover
+```
+
+Covers are free (Patch sponsors generation, 12 takes + 4 fixes per game) and are made from
+**real frames of your own game** — no mockups, no key art that shows things the game lacks.
+Capture clean stills by hiding every non-canvas element in the page, then let Patch compose.
+Check each take's title letter by letter (garbled titles happen) and show every take to the
+person before setting one.
+
+After it goes live: `pch status` shows the release and its addresses; the game plays at
+`https://patch.gg/play/<owner>/<slug>` and has its page at `https://patch.gg/games/<owner>/<slug>`.
+The game host (`*.patchusercontent.com`) serves with `vary: Referer` and
+`frame-ancestors https://patch.gg` — it only loads **inside the Patch player**, so a direct
+fetch of the host URL 401s even for a published game. That is expected, not a broken build.
+
+Credits: put them in `patch.json` → `recipe.credits` (`{files, license, author}`), so they show
+on the game's page, and keep a `CREDITS.md` in the release.
 
 ## 8. Hand-off
 

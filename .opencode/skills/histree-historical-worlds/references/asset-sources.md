@@ -4,6 +4,19 @@ Source: @theozguratillay (2026-12-03, Turkish) — 24 free sources; the ones nam
 the first 13 of his list plus the ones HIS-TREE actually needs. The thread continues with
 more, so treat this as the working subset, not the full list.
 
+## 0. Patch's own library first (before anything else)
+
+```bash
+pch assets search "market stall" --type model   # models, materials, HDRIs, sounds, music, sprites, splats, shaders
+pch assets add <id> --dest assets/models         # pulls it into the project, licence and credit attached
+```
+
+Every asset in Patch's library has a licence Patch checked and a credit line ready to use —
+it is the safest source for a project published on Patch, and it costs nothing. HIS-TREE
+already uses `polyfork:market-stall-94937d` (CC-BY-4.0) from it. Patch also runs **Cloud
+Blender** on the org's credits (`pch blender session start …`, `pch blender run`, `pch blender
+render`), and `pch credits` shows the balance (this account: 500 starter credits).
+
 ## Surfaces (materials, props, scans)
 
 | Source | What it gives | License | Use in HIS-TREE |

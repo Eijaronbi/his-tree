@@ -15,9 +15,10 @@ keep growing across cultures, centuries and continents.
 ## Play
 
 - **GitHub Pages (primary, freshest build):** https://eijaronbi.github.io/his-tree/
-- **On Patch (project page):** https://patch.gg/airnomics/his-tree — sign in as `@airnomics`
-  to get the **Play** button and the hosted build (the project is closed-source, so the
-  public page shows the card only).
+- **On Patch (published):** play at https://patch.gg/play/airnomics/his-tree ·
+  project page https://patch.gg/games/airnomics/his-tree — release 0.1.2, public channel,
+  live since 5 Dec 2026. The game runs inside the Patch player (the host serves with a
+  Referer check, so the address only loads there).
 - **ModelScope Studio:** https://www.modelscope.ai/studios/Airnomics/his-tree
 - **Demo video (75 s, narrated):** `docs/media/his-tree-demo.mp4` · **Project report:** `docs/HIS-TREE-report.pdf`
 
@@ -75,7 +76,11 @@ its git history live on Patch:
   `pch` CLI (push, publish, project metadata) — `patch.json` in the repo root carries the
   project id and version.
 - **Publishing:** `pch push` sends the repo to `git.patch.gg` at any size; `pch publish`
-  uploads the built `dist/` as the playable Patch build.
+  uploads the built `dist/` as the playable Patch build, with the release recipe (channel,
+  test length, asset credits) in `patch.json`.
+- **Credits & tooling:** `pch credits` shows the org's cloud-Blender credit balance,
+  `pch assets` the library of licence-checked free models/materials/sounds (use it before
+  sourcing anything elsewhere), and `pch covers` makes the key art the listing needs.
 
 ## Third-party assets & licences
 
