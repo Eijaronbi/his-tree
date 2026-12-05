@@ -25,3 +25,8 @@ This project is on [Patch](https://patch.gg), where people publish and play brow
 - **Assets.** Compression and texture cleanup live in `optimise_assets.sh` and
   `clean_textures.py`; originals are outside the repo, not in `assets/`.
 - **Docs.** `docs/TODO.md` is the running plan; `HANDOVER.md` is the current hand-off.
+- **Historical scenes & assets.** The workflow for building period towns/states and
+  sourcing free assets is the agent skill in `.opencode/skills/histree-historical-worlds/`
+  — read its `SKILL.md` before starting any new chapter environment or asset pull.
+  `references/publish.md` in that skill is the authoritative ship runbook (version bump
+  trio, `gh-pages` deploy, `pch push` / `pch publish` from the owner's PC).

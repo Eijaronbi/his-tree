@@ -194,6 +194,12 @@ Done and verified — `HANDOVER.md` has the evidence and file map:
 
 ## 10. Realism pipeline (free / near-free)
 
+> **Workflow now lives in the repo:** `.opencode/skills/histree-historical-worlds/`
+> (`SKILL.md` + `references/image-to-3d.md`, `references/asset-sources.md`,
+> `references/publish.md`). Read it before starting a new chapter environment, an
+> asset pull or a release — it carries the tool decision matrix, the licence policy,
+> the verification gates and the ship runbook. This section stays as the status list.
+
 Reference points: **A: Alice, the Gathering** (UE 5.8, 3 people, 4 days, $22.97 actual
 spend — witnesstodark.itch.io/a + /a-devlog) and the Patch stack (patch.gg/blender,
 `@patchgg/cli`). Goal: more realistic scenery, characters and play **without** leaving

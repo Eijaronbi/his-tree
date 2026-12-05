@@ -14,9 +14,16 @@ keep growing across cultures, centuries and continents.
 
 ## Play
 
-- **ModelScope Studio (primary):** https://www.modelscope.ai/studios/Airnomics/his-tree
-- **Mirror:** https://eijaronbi.github.io/his-tree/
+- **GitHub Pages (primary, freshest build):** https://eijaronbi.github.io/his-tree/
+- **On Patch (project page):** https://patch.gg/airnomics/his-tree — sign in as `@airnomics`
+  to get the **Play** button and the hosted build (the project is closed-source, so the
+  public page shows the card only).
+- **ModelScope Studio:** https://www.modelscope.ai/studios/Airnomics/his-tree
 - **Demo video (75 s, narrated):** `docs/media/his-tree-demo.mp4` · **Project report:** `docs/HIS-TREE-report.pdf`
+
+The GitHub Pages mirror is rebuilt on every push to `gh-pages`, so it always carries the
+latest commit; the Patch-hosted build is refreshed separately with `pch publish` from the
+owner's machine, and ModelScope is re-uploaded by hand — both can lag the mirror.
 
 ## What it is
 
@@ -56,8 +63,49 @@ crowd, and the player avatars — started as an image→3D generation on
 4. A per-asset face render (`tools/headshots.html`) to pick the avatar roster.
 
 The iteration record — first generation, failure modes, and the corrected asset —
-lives in [docs/PIPELINE.md](docs/PIPELINE.md). No third-party character or
-environment models are bundled; the only vendored code is three.js r169.
+lives in [docs/PIPELINE.md](docs/PIPELINE.md).
+
+## Built with Patch
+
+HIS-TREE is a [Patch](https://patch.gg) project — the whole game, its asset library and
+its git history live on Patch:
+
+- **Project:** https://patch.gg/airnomics/his-tree · **git remote:** `git.patch.gg/airnomics/his-tree.git`
+- **Toolbox:** [Patch Blender](https://patch.gg/blender), the Patch asset library and the
+  `pch` CLI (push, publish, project metadata) — `patch.json` in the repo root carries the
+  project id and version.
+- **Publishing:** `pch push` sends the repo to `git.patch.gg` at any size; `pch publish`
+  uploads the built `dist/` as the playable Patch build.
+
+## Third-party assets & licences
+
+The game bundles a small number of free, licence-clean assets on top of the in-house
+generated ones. Nothing here needs an account to ship, and every entry keeps its credit:
+
+| Asset | Source | Licence |
+|---|---|---|
+| Horse, Donkey, Camel (mounts) | [Polyfork](https://polyfork.dev) | **CC BY 4.0** — attribution kept in `assets/models/library_assets.json` and in-game credits |
+| Market stall | [Polyfork](https://polyfork.dev/asset/market-stall-94937d) | **CC BY 4.0** |
+| Mini characters, nature kit | [Kenney](https://kenney.nl) | **CC0 1.0** |
+| PBR textures (wood floor, ground, plaster…) | [Poly Haven](https://polyhaven.com) | **CC0 1.0** |
+| Renderer | three.js r169 (vendored, no CDN) | MIT |
+
+Characters and environments not listed above are original, generated in-house with Aholo
+Lux3D, or public-domain (US Government / Library of Congress / Wikimedia Commons marks).
+
+## Historical scene & asset workflow
+
+The pipeline used to build period scenes and fill them with assets — reference → mesh →
+rig → motion → dress → assemble → light → verify → publish — is documented as a
+reusable agent skill in [`.opencode/skills/histree-historical-worlds/`](.opencode/skills/histree-historical-worlds/):
+
+- `SKILL.md` — the stage-by-stage workflow, the tool-decision matrix and the ship gates.
+- `references/image-to-3d.md` — photo→3D (Hunyuan3D 2 / TRELLIS / TripoSR), auto-rigging
+  (UniRig, Mixamo), motion (MDM) and the Google-Maps-in-Blender tile technique.
+- `references/asset-sources.md` — free asset catalogue with licence notes (Fab/Megascans,
+  Poly Haven, ambientCG, Kenney, Quaternius, Poly Pizza, KayKit, Sketchfab, Berkeley Objects).
+- `references/publish.md` — build, version, deploy and publish runbook (dist, `gh-pages`,
+  `git.patch.gg`, ModelScope).
 
 ## How to play
 
@@ -94,9 +142,17 @@ Useful URL parameters:
 
 ## Hosting
 
-The game is a static site. Two supported paths:
+The game is a static site. Supported paths:
 
-**ModelScope Studio** (primary host, `sdk: static`) or **Vercel** — import this repository, or run `npx vercel --prod`. `vercel.json`
+**GitHub Pages (primary public host)** — the `gh-pages` branch of this repository serves
+the built game at https://eijaronbi.github.io/his-tree/. Push the build to that branch
+and Pages republishes it (see the publish runbook in
+[`.opencode/skills/histree-historical-worlds/references/publish.md`](.opencode/skills/histree-historical-worlds/references/publish.md)).
+
+**Patch** — `pch publish` from the owner's machine uploads `dist/` as the playable Patch
+build shown on https://patch.gg/airnomics/his-tree.
+
+**ModelScope Studio** (`sdk: static`) or **Vercel** — import this repository, or run `npx vercel --prod`. `vercel.json`
 runs `scripts/build-dist.sh` and serves `dist/` (≈79 MiB, inside Vercel's 100 MB
 Hobby static-upload limit) with immutable caching on `assets/`.
 

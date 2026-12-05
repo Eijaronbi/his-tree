@@ -15,6 +15,13 @@ work from here**, in this workspace copy:
 - The live tree is `/data/home/his-tree` (served `:8099`); built dist is
   `/data/home/his-tree/dist` (`:8100`, `:8101`, `:8124`). Previous version worktree:
   `/data/home/his-tree-prev` (`:8105`).
+- **Superseded 2026-11-26/27:** the environment archived `/data/home/his-tree`. The
+  **claw workspace copy is now the source of truth**
+  (`/data/workspace/claw-workspace/projects/his-tree`, git repo, remotes `origin` =
+  GitHub, `patch` = git.patch.gg). Snapshots kept in `/data/home/`:
+  `his-tree-full-2026-11-25-v2.bundle`, `his-tree-sdcard-sync-2026-11-26.tar.gz`,
+  `his-tree-legacy-github-assets-2026-11-25.tar.gz`, `his_docs.tgz`. Serve the built
+  game with `cd <claw>/dist && python3 -m http.server 8100 --bind 127.0.0.1`.
 - The claw working tree is **intentionally left uncommitted** (huge diff vs `f7b9624`).
   Make a checkpoint commit before editing: `git add -A && git commit -m "sync: live tree at hand-off"`.
 - `/data` is at **84 % (3.4 GiB free)** — delete stale worktrees/logs before bulk ops.
@@ -31,10 +38,13 @@ work from here**, in this workspace copy:
 | **Blotch cause** | `render_faces_cmp.py`: optimized vs original GLBs produce **identical dark streaks** → baked into the source AI textures, **not** compression damage. |
 | **Texture cleaner** | `clean_textures.py` parses GLB, despeckles embedded images, rebuilds the buffer while preserving the meshopt payload (elegant 399664→348198 B, lofi 1093092→1050954 B; both load with 0 errors). |
 | **§3 compression** | 67 GLBs **195,675,708 → 65,162,448 B (−66.7 %)**, PSNR 45–54 dB. Originals: `/data/home/his-tree-originals/models`. Script `optimise_assets.sh`. |
-| **§6/§7 delivery** | `core/Assets.js` (CDN origin + versioned URLs), `core/GLTF.js` meshopt loader at all loader sites, `sw.js` (cache `his-tree-v9`) + IndexedDB asset cache (220 MB), `core/AssetTiers.js`. |
+| **§6/§7 delivery** | `core/Assets.js` (CDN origin + versioned URLs), `core/GLTF.js` meshopt loader at all loader sites, `sw.js` (cache `his-tree-v10`) + IndexedDB asset cache (220 MB), `core/AssetTiers.js`. |
 | **§8/§10 quality** | `core/Quality.js` tiers low/med/high, scale floors **0.72/0.75/0.8** (was 0.55 → the "half screen"), POV pinned 1.0; UI graphics select; `__game.quality`. |
 | **§11 memory** | `core/Memory.js` (trackTexture/releaseOwner/disposeTree/memorySnapshot), `disposeWorld()`. |
-| **dist** | `build_dist.py` fixed; dist **116.7 → 79.5 MiB**; 4 chapters boot with 0 failed requests. |
+| **dist** | `build_dist.py` fixed; dist **116.7 → 84.3 MiB** (1072 files); 4 chapters boot with 0 failed requests. |
+| **Flight label mesh (fixed 2026-12-03)** | The flat `Text` mesh (LOFI letters on the hoodie back) lies on the body's top surface in flight and read as a slab floating over the avatar. `CharacterAnim.js` now collects it (`meshes` whose name matches `/text/i`) and `setPose('fly'\|'superman')` hides it; every other pose restores it. Probe `label_check.py`: ground `visible=true` → flight `visible=false` → landed `true`. Commit `27104f6`, cache bump `1a9f381` (`his-tree-v10`). |
+| **Public links** | GitHub Pages mirror is the **primary playable build** (https://eijaronbi.github.io/his-tree/) — verified live: HTTP 200, game ready, WebGL canvas, chapter `mali-1324`, 0 console errors, 0 failed requests, SW controlled. Patch project page https://patch.gg/airnomics/his-tree (sign in as `@airnomics` for the Play button; project is `closed_source`) and ModelScope studio https://www.modelscope.ai/studios/Airnomics/his-tree both lag — refresh them with `pch publish` from the owner's PC / manual re-upload. |
+| **Historical scene & asset workflow** | New repo skill `.opencode/skills/histree-historical-worlds/` — stage-by-stage pipeline (reference → mesh → rig → motion → dress → assemble → light → verify → publish), tool matrix (Hunyuan3D 2 / TRELLIS / TripoSR, UniRig, Mixamo, MDM, Fab, Poly Haven, ambientCG, Kenney, Quaternius, Poly Pizza, KayKit, Sketchfab, Berkeley Objects), licence policy and the ship runbook. |
 | **Perf/inventory** | payloads mali 15.67 / washington 20.46 / france 9.45 / berlin 8.05 MiB (`/data/home/luxin/perf-post-opt.txt`); inventory 680 files, 85.8 MiB, 0 unreferenced. |
 | **Probes** | `check_shots.py` dismisses the auto-opening `#dialog` (`KeyE` ×4) → `dialogueOpen:false` in all states. `?auto=1` runs the quest to the end card — omit it from probes. |
 | **Flight drift** | `ThirdPersonController.update` zeroes velocity and skips integration while `frozen` (Flight owns motion). `check_turn.py` now reports `vel:[0,0,0]` in every state; bank −0.55 rad and heading turn unchanged. |
