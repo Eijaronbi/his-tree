@@ -1,4 +1,38 @@
 {
   "project": "airnomics/his-tree",
-  "version": "0.1.2"
+  "version": "0.1.2",
+  "channel": "public",
+  "files": "dist",
+  "recipe": {
+    "test": {
+      "minutes": 2
+    },
+    "credits": [
+      {
+        "files": "assets/models/horse-base.glb",
+        "license": "CC-BY-4.0",
+        "author": "Polyfork"
+      },
+      {
+        "files": "assets/models/donkey-base.glb",
+        "license": "CC-BY-4.0",
+        "author": "Polyfork"
+      },
+      {
+        "files": "assets/models/camel-base.glb",
+        "license": "CC-BY-4.0",
+        "author": "Polyfork"
+      },
+      {
+        "files": "assets/textures/**",
+        "license": "CC0-1.0",
+        "author": "Poly Haven"
+      },
+      {
+        "files": "vendor/three/**",
+        "license": "MIT",
+        "author": "three.js contributors"
+      }
+    ]
+  }
 }
