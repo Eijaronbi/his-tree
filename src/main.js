@@ -383,6 +383,14 @@ async function ensureLofi() {
   return lofiRoot;
 }
 
+function wireLofiClips(mx) {
+  if (!flight || !lofiRoot) return;
+  const clips = lofiRoot.userData.clips || [];
+  const actions = {};
+  for (const clip of clips) actions[clip.name.toLowerCase()] = mx.clipAction(clip);
+  flight.setClips(actions);
+}
+
 function setAvatar(kind) {
   if (!player || !controller) return;
   const pivot = player;
@@ -424,6 +432,7 @@ function setAvatar(kind) {
     flight.rig = rig;
     flight.baseEye = controller.eyeHeight;
     flight.enable(kind === 'lofi');
+    if (kind === 'lofi') wireLofiClips(mixer);
   }
   ui.setPowers(kind === 'lofi'
     ? [{ key: 'F', label: 'Float' }, { key: 'G', label: 'Fly' }, { key: 'V', label: 'Change avatar' }]
@@ -499,13 +508,21 @@ function makePlayer(chapter, source = null) {
   pivot.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
   scene.add(pivot);
   mixer = new THREE.AnimationMixer(model || rig);
-  const clips = [];
+  let clips = [];
+  if (avatarMode === 'lofi') {
+    clips = [];
+  } else if (chapter.id === 'mali-1324' && source) {
+    clips = (source.root && source.root.userData.clips) || [];
+  } else {
+    clips = baseClips.player || [];
+  }
   controller = new ThirdPersonController(camera, pivot, mixer, clips, input, 0);
   controller.height = height * 0.84;
   controller.eyeHeight = height * 0.9;
   controller.povForward = 0.22;
-  flight = new Flight({ player: pivot, controller, camera, scene, ui, input, rig });
+  flight = new Flight({ player: pivot, controller, camera, scene, ui, input, rig, audio });
   flight.baseEye = controller.eyeHeight;
+  if (avatarMode === 'lofi') wireLofiClips(mixer);
   controller.setFirstPerson(false);
   if (quality) quality.setScaleLock(false);
   povLabel(false);
@@ -1217,7 +1234,11 @@ function loop() {
     }
     if (flight) {
       if (input.consume('KeyF')) flight.toggleFloat();
-      if (input.consume('KeyG')) flight.toggleFly();
+      if (input.consume('KeyG')) {
+        const wasFlying = flight.mode === 'fly';
+        flight.toggleFly();
+        if (!wasFlying && flight.mode === 'fly') audio.sfx('whoop');
+      }
     }
     if (input.consume('KeyP')) togglePOV();
     controller.update(dt);
