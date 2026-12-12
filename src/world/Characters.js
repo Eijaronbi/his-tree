@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { makeGltfLoader } from '../core/GLTF.js';
 import { poseCharacter } from './CharacterAnim.js';
 
@@ -38,6 +39,18 @@ export class Character {
     if (this.pose) this.pose.setIdle();
     this.merged = !!(this.pose && !this.bones.head);
     if (this.merged) this.pose.setIdleAmp(0.8);
+    // Rigged characters ship a skinned Idle clip; drive it with a mixer so the
+    // whole static-cast stops being a statue. The shader "pose" path above only
+    // works on un-skinned meshes (collectMeshes skips SkinnedMesh), so the two
+    // paths are mutually exclusive.
+    const clips = root.userData.clips || [];
+    this.mixer = null;
+    if (clips.length) {
+      this.mixer = new THREE.AnimationMixer(root);
+      const idleClip = clips.find((c) => /idle/i.test(c.name)) || clips[0];
+      this.idleAction = this.mixer.clipAction(idleClip);
+      this.idleAction.play();
+    }
 
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.52, 0.62, 40), ringMaterial());
     ring.rotation.x = -Math.PI / 2;
@@ -75,16 +88,20 @@ export class Character {
         this.bump = Math.max(0, this.bump - dt);
         this.root.rotation.z = Math.sin(this.bump * 42) * this.bump * 0.16;
       }
-    } else {
+    } else if (!this.mixer) {
       this.root.rotation.y += Math.sin(t * 0.55 + this.phase) * dt * 0.05;
     }
-    if (this.bones.spine03) {
-      this.bones.spine03.rotation.x = breathe;
-      this.bones.spine03.rotation.z = Math.sin(t * 0.7 + this.phase) * 0.01;
-    }
-    if (this.bones.head) {
-      this.bones.head.rotation.z = Math.sin(t * 0.53 + this.phase) * 0.02;
-      this.bones.head.rotation.x = -breathe * 0.5;
+    if (this.mixer) {
+      this.mixer.update(dt);
+    } else {
+      if (this.bones.spine03) {
+        this.bones.spine03.rotation.x = breathe;
+        this.bones.spine03.rotation.z = Math.sin(t * 0.7 + this.phase) * 0.01;
+      }
+      if (this.bones.head) {
+        this.bones.head.rotation.z = Math.sin(t * 0.53 + this.phase) * 0.02;
+        this.bones.head.rotation.x = -breathe * 0.5;
+      }
     }
     if (focus && this.root.position.distanceTo(focus) < 8) this.faceTo(focus, dt);
   }
@@ -92,7 +109,9 @@ export class Character {
 
 function mount(spec, gltf, parent, positions, out, resolve) {
   const root = gltf.scene;
-  const pristine = root.clone(true);
+  root.userData.clips = gltf.animations || [];
+  const pristine = cloneSkinned(root);
+  pristine.userData.clips = root.userData.clips;
   const p = positions[spec.id] || spec.position || { x: 0, z: 0 };
   if (p.rotation || spec.rotation) root.rotation.y = p.rotation ?? spec.rotation;
   root.scale.setScalar(spec.scale || 1);
@@ -130,7 +149,8 @@ export function instantiateCharacters(source, placements, parent) {
   const out = [];
   if (!source) return out;
   for (const p of placements) {
-    const root = source.clone(true);
+    const root = cloneSkinned(source);
+    root.userData.clips = source.userData.clips || [];
     root.traverse((o) => {
       if (!o.isMesh) return;
       const mats = Array.isArray(o.material) ? o.material : [o.material];

@@ -151,6 +151,7 @@ export class AudioManager {
       case 'thud': this.noise(0.3, 160, 0.7, 0.6, 'lowpass'); break;
       case 'ui': this.tone(660, 0.06, 0.18, 'triangle', 1.3); break;
       case 'pickup': this.tone(520, 0.1, 0.2, 'sine', 1.6); break;
+      case 'whoop': this.tone(260, 0.42, 0.4, 'sine', 2.8); this.noise(0.34, 1200, 0.8, 0.22, 'bandpass'); break;
       default: break;
     }
   }

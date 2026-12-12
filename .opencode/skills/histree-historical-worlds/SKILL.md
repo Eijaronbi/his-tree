@@ -1,6 +1,6 @@
 ---
 name: histree-historical-worlds
-description: Use when building historical 3D towns, cities, or country/region "states" for a specific historical moment, sourcing free game assets (Fab/Megascans, Poly Haven, ambientCG, Kenney, Quaternius, Poly Pizza, KayKit, Sketchfab, Berkeley Objects), turning reference photos into 3D (Hunyuan3D 2, TRELLIS, TripoSR), rigging and animating characters (UniRig, Mixamo, MDM), or shipping/publishing a HIS-TREE build (patch.gg, gh-pages, ModelScope).
+description: Use when building historical 3D towns, cities, or country/region "states" for a specific historical moment, sourcing free game assets (Fab/Megascans, Poly Haven, ambientCG, Kenney, Quaternius, Poly Pizza, KayKit, Sketchfab, Berkeley Objects), turning reference photos into 3D (Hunyuan3D 2, TRELLIS, TripoSR), rigging and animating characters (UniRig, Mixamo, MDM), generating motion from video (Scenario video-to-motion) or procedurally baking cities/props (Infinigen, BlenderProc, building_tools, sdf), or shipping/publishing a HIS-TREE build (patch.gg, gh-pages, ModelScope).
 ---
 
 # HIS-TREE historical worlds & asset pipeline
@@ -13,7 +13,7 @@ The pipeline in one line:
 
 **Reference → Mesh → Rig → Motion → Dress → Assemble → Light → Verify → Publish**
 
-Three upstream ideas drive this skill (all read via the X route):
+Upstream ideas drive this skill (all read via the X route):
 - @simplifyinAI — "Blender + Google Maps = an entire 3D city in one click" (tile-by-tile
   street-level build from map data, 189 tiles in 18 s, zero modelling, zero API keys).
   See `references/image-to-3d.md` → *Tile-scraping a real place*.
@@ -23,6 +23,16 @@ Three upstream ideas drive this skill (all read via the X route):
 - @theozguratillay — 24 free asset sources (Megascans/Fab free again Nov 5 2026, Berkeley
   Objects, Kenney, Quaternius, Poly Haven, ambientCG, Free Game Assets, Unity Asset Store,
   ShareTextures, Sketchfab, Poly Pizza, KayKit, Mixamo …).
+- @exploraX_ — Scenario **"3D OS"** (`scenario-labs/skills`, MIT skill code): agent skills
+  that drive Blender/Maya/ZBrush and generate assets — **video→motion mocap + auto-rig**,
+  image/text→3D, skyboxes, tileable textures, Gaussian-splat worlds, via the Scenario MCP.
+  Free to install, but the model calls bill Scenario credits. See
+  `references/procedural-and-agent-toolchains.md`.
+- @0x_kern — a whole city built from **Python/NumPy** (`future-city-walk`) plus the offline
+  generators **Infinigen** (BSD-3), **BlenderProc** (GPL-3), **Sverchok** (GPL-3),
+  **building_tools** (MIT), **sdf** (MIT). These are *offline bake factories* (Blender/Cycles),
+  not runtime — export GLB/textures, never run them in the browser. Note `future-city-walk`
+  has **no license** (reference only). See `references/procedural-and-agent-toolchains.md`.
 
 ## Decision matrix — which tool for which need
 
@@ -43,6 +53,9 @@ Three upstream ideas drive this skill (all read via the X route):
 | Cutscene timeline / keyframes | **Theatre.js** | scene authoring in the browser |
 | Physics (drops, debris) | **Rapier** | wasm, deterministic |
 | Cutscene → MP4 for release posts | **Remotion** | renders 3D to video from code |
+| Video/reference → character motion (walk/run) | **Scenario `video-to-motion`** (MCP) | markerless mocap from a clip → auto-rig or Mixamo/MetaHuman skeleton → FBX; **best fix for broken locomotion**; costs Scenario credits |
+| Procedural city/rooms baked to glTF | **Infinigen** (BSD-3), **BlenderProc** (GPL-3), **building_tools** (MIT), **sdf** (MIT) | offline generators; bake → export GLB, don't run in-browser; building_tools = fastest period shells |
+| Period skybox / HDRI | **Scenario `skyboxes`** (MCP), **Poly Haven** (CC0) | seamless equirect / HDRI per scene date |
 
 ## Stage-by-stage
 
@@ -144,5 +157,9 @@ patch.gg → ModelScope). Never publish a build whose `dist` differs from what w
   historical-accuracy caveat).
 - `references/asset-sources.md` — the free asset catalogue with license notes and what each
   source is good for in a historical scene.
+- `references/procedural-and-agent-toolchains.md` — Scenario "3D OS" skill pack (video→motion,
+  image→3D, skyboxes, textures, splat worlds) and the procedural-city generator stack
+  (Infinigen, BlenderProc, Sverchok, building_tools, sdf), with licences and what is actually
+  possible for a real-time three.js build.
 - `references/publish.md` — build, version, deploy and publish runbook (dist, gh-pages,
   patch.gg, ModelScope) plus the verification checklist to run before shipping.

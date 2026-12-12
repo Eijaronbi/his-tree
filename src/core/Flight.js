@@ -20,6 +20,7 @@ export async function loadLofi(parent, file = './assets/models/characters/lofi.g
   return new Promise((resolve) => {
     loader.load(file, (gltf) => {
       const root = gltf.scene;
+      root.userData.clips = gltf.animations || [];
       root.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(root);
       const scale = 1.72 / Math.max(0.2, box.max.y - box.min.y);
@@ -57,7 +58,7 @@ export async function loadLofi(parent, file = './assets/models/characters/lofi.g
  * yaws on its own, so the character holds a clean line instead of weaving.
  */
 export class Flight {
-  constructor({ player, controller, camera, scene, ui, input, rig }) {
+  constructor({ player, controller, camera, scene, ui, input, rig, audio }) {
     this.player = player;
     this.controller = controller;
     this.camera = camera;
@@ -78,6 +79,32 @@ export class Flight {
     this.baseFog = scene && scene.fog ? scene.fog.density : 0.012;
     this.baseEye = controller && controller.eyeHeight ? controller.eyeHeight : 1.62;
     this.rig = rig || (player && player.children.length ? player.children[0] : player);
+    this.audio = audio || null;
+    this.clips = null;
+    this.currentAction = null;
+  }
+
+  /** Give Flight the Lofi clip actions (keyed by lowercase clip name). */
+  setClips(actions) {
+    this.clips = actions || null;
+    if (this.clips && this.clips.idle) {
+      this.clips.idle.reset().play();
+      this.currentAction = this.clips.idle;
+    }
+  }
+
+  _clip(name) {
+    if (!this.clips) return;
+    let act = this.clips[name] || this.clips.float || this.clips.idle;
+    if (!act || act === this.currentAction) return;
+    act.reset();
+    act.enabled = true;
+    act.setLoop(THREE.LoopRepeat, Infinity);
+    act.setEffectiveWeight(1);
+    act.play();
+    act.fadeIn(0.28);
+    if (this.currentAction) this.currentAction.fadeOut(0.28);
+    this.currentAction = act;
   }
 
   enable(on) {
@@ -200,6 +227,12 @@ export class Flight {
     } else {
       this.controller.groundY = 0;
     }
+
+    // Lofi's fur is a mat of separate strands: any big arm swing pulls the
+    // sleeve strands off the torso and shreds the coat. So the body stays in
+    // the clean Idle pose and the flight look comes from laying the whole rig
+    // flat (see _poseFly). Arms trail at the sides like a dive.
+    this._clip('idle');
 
     // sky camera: pull back and open up when high
     const alt = Math.max(0, p.y);

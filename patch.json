@@ -32,6 +32,78 @@
         "files": "vendor/three/**",
         "license": "MIT",
         "author": "three.js contributors"
+      },
+      {
+        "files": "**/amina.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
+      },
+      {
+        "files": "**/parker.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
+      },
+      {
+        "files": "**/salim.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
+      },
+      {
+        "files": "**/human-0272.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
+      },
+      {
+        "files": "**/bakary.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
+      },
+      {
+        "files": "**/musa.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
+      },
+      {
+        "files": "**/grant.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
+      },
+      {
+        "files": "**/booth.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
+      },
+      {
+        "files": "**/sergeant.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
+      },
+      {
+        "files": "**/miep.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
+      },
+      {
+        "files": "**/player_1865.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
+      },
+      {
+        "files": "**/character-male-a.glb",
+        "license": "CC0-1.0",
+        "source": "https://github.com/makehumancommunity/mpfb2/tree/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e",
+        "author": "MakeHuman (MPFB)"
       }
     ]
   }
