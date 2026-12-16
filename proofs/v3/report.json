@@ -1,0 +1,165 @@
+[
+ {
+  "id": "amina",
+  "height": 1.649,
+  "minz": 0.0,
+  "span_x": 1.8518,
+  "depth_y": 0.3026,
+  "tris": 19552,
+  "verts": 10466,
+  "materials": [
+   "skin",
+   "shoes",
+   "eye_white",
+   "eye_iris_ring",
+   "eye_iris",
+   "eye_pupil",
+   "brow",
+   "lips",
+   "skin_shade",
+   "clothes_bottom"
+  ],
+  "arm_axis_frac": 0.7921,
+  "pose": {
+   "torsoHalf": 0.3957551193237305,
+   "armMeasured": 0.33789203643813365,
+   "armDown": 0.9821079635618664,
+   "armVerts": 1562,
+   "shoulderFrac": 0.855
+  },
+  "glb_bytes": 377492
+ },
+ {
+  "id": "parker",
+  "height": 1.8209,
+  "minz": 0.0,
+  "span_x": 1.9622,
+  "depth_y": 0.3467,
+  "tris": 26396,
+  "verts": 14355,
+  "materials": [
+   "skin",
+   "shoes",
+   "eye_white",
+   "eye_iris_ring",
+   "eye_iris",
+   "eye_pupil",
+   "brow",
+   "lips",
+   "skin_shade",
+   "glasses_frame",
+   "hair",
+   "hat",
+   "clothes_accent",
+   "clothes_top",
+   "clothes_bottom"
+  ],
+  "arm_axis_frac": 0.7601,
+  "pose": {
+   "torsoHalf": 0.437017707824707,
+   "armMeasured": 0.5442526941438336,
+   "armDown": 0.7757473058561665,
+   "armVerts": 2032,
+   "shoulderFrac": 0.855
+  },
+  "glb_bytes": 516328
+ },
+ {
+  "id": "miep",
+  "height": 1.5604,
+  "minz": 0.0,
+  "span_x": 1.7417,
+  "depth_y": 0.4556,
+  "tris": 23744,
+  "verts": 12777,
+  "materials": [
+   "skin",
+   "shoes",
+   "eye_white",
+   "eye_iris_ring",
+   "eye_iris",
+   "eye_pupil",
+   "brow",
+   "lips",
+   "skin_shade",
+   "hair",
+   "clothes_top",
+   "clothes_accent",
+   "clothes_bottom"
+  ],
+  "arm_axis_frac": 0.7873,
+  "pose": {
+   "torsoHalf": 0.37450095176696774,
+   "armMeasured": 0.4098924414300499,
+   "armDown": 0.9101075585699502,
+   "armVerts": 2032,
+   "shoulderFrac": 0.855
+  },
+  "glb_bytes": 460740
+ },
+ {
+  "id": "musa",
+  "height": 1.8477,
+  "minz": 0.0,
+  "span_x": 2.0749,
+  "depth_y": 0.3469,
+  "tris": 20348,
+  "verts": 10906,
+  "materials": [
+   "skin",
+   "shoes",
+   "eye_white",
+   "eye_iris_ring",
+   "eye_iris",
+   "eye_pupil",
+   "brow",
+   "lips",
+   "skin_shade",
+   "beard",
+   "clothes_bottom"
+  ],
+  "arm_axis_frac": 0.7921,
+  "pose": {
+   "torsoHalf": 0.4434364414215088,
+   "armMeasured": 0.33789208412191046,
+   "armDown": 0.9821079158780897,
+   "armVerts": 1562,
+   "shoulderFrac": 0.855
+  },
+  "glb_bytes": 393708
+ },
+ {
+  "id": "sergeant",
+  "height": 1.78,
+  "minz": 0.0,
+  "span_x": 1.9181,
+  "depth_y": 0.3405,
+  "tris": 25960,
+  "verts": 14075,
+  "materials": [
+   "skin",
+   "shoes",
+   "eye_white",
+   "eye_iris_ring",
+   "eye_iris",
+   "eye_pupil",
+   "brow",
+   "lips",
+   "skin_shade",
+   "hair",
+   "hat",
+   "clothes_accent",
+   "clothes_top",
+   "clothes_bottom"
+  ],
+  "arm_axis_frac": 0.7601,
+  "pose": {
+   "torsoHalf": 0.4271956157684326,
+   "armMeasured": 0.5442383492571204,
+   "armDown": 0.7757616507428796,
+   "armVerts": 2032,
+   "shoulderFrac": 0.855
+  },
+  "glb_bytes": 506096
+ }
+]
