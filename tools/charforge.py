@@ -22,11 +22,14 @@ TORSO = [
     (0.842, 0.000, 0.034, 0.034),
 ]
 
+# v5: arm shortened ~5% (shoulder x unchanged, wrist moved inward) and forearm
+# thickened slightly (wrist/hand radii kept close to v4 so the hand still fits).
 ARM = [
-    (0.060, 0.026), (0.0972, 0.034), (0.1437, 0.0315), (0.2135, 0.028),
-    (0.2702, 0.0255), (0.3158, 0.0265), (0.3669, 0.021), (0.4060, 0.0185),
+    (0.0600, 0.0260), (0.0953, 0.0340), (0.1395, 0.0320), (0.2058, 0.0300),
+    (0.2597, 0.0280), (0.3030, 0.0270), (0.3516, 0.0210), (0.3887, 0.0185),
 ]
 
+# v5: HAND kept as a reference constant; v5 hand_parts no longer consumes HAND.
 HAND = [
     (0.3995, 0.024, 0.019), (0.4274, 0.031, 0.017), (0.4646, 0.033, 0.016),
     (0.4971, 0.027, 0.015), (0.5204, 0.017, 0.011), (0.5297, 0.007, 0.007),
@@ -326,16 +329,60 @@ def leg_part(cx, side, z0, z1, off, flare=0.0, segs=18):
 
 
 def hand_parts(cx, side):
+    """v5: returns (palm, thumb, fingers) where fingers is a list of 4 lofts.
+
+    Palm is a 3-point tapered loft slightly wider than the arm wrist so the
+    hand-wrist junction reads cleanly. Four fingers (index, middle, ring,
+    pinky) branch forward from the palm front with 3-point tapered lofts;
+    their bases sit slightly inside the palm so the base cap is hidden.
+    The thumb is kept similar to v4.
+    All meshes are tagged arm=True so they follow the arm pose rotation.
+    """
     T = cx.T
-    pts = [Vector((side * x * T, 0.0, ARM_Z * T)) for x, a, b in HAND]
-    rad = [(a * T, b * T) for x, a, b in HAND]
-    palm = loft(pts, rad, HINT_Z, 16, 4, (True, True))
-    tp = [Vector((side * 0.4209 * T, -0.010 * T, ARM_Z * T + 0.004 * T)),
-          Vector((side * 0.4433 * T, -0.032 * T, ARM_Z * T + 0.002 * T)),
-          Vector((side * 0.4693 * T, -0.050 * T, ARM_Z * T - 0.001 * T)),
-          Vector((side * 0.4832 * T, -0.058 * T, ARM_Z * T - 0.003 * T))]
+    # Palm: 3-point tapered loft, x from 0.380 to 0.420 (overlaps arm wrist at 0.3887).
+    palm_pts = [
+        Vector((side * 0.3800 * T, 0.0, ARM_Z * T)),
+        Vector((side * 0.4000 * T, 0.0, ARM_Z * T)),
+        Vector((side * 0.4200 * T, 0.0, ARM_Z * T)),
+    ]
+    palm_rad = [
+        (0.0210 * T, 0.0185 * T),
+        (0.0270 * T, 0.0165 * T),
+        (0.0270 * T, 0.0155 * T),
+    ]
+    palm = loft(palm_pts, palm_rad, HINT_Z, 16, 4, (True, True))
+
+    # 4 fingers: index, middle, ring, pinky. y offsets spread across palm width.
+    # Lengths and bases chosen so middle is longest, pinky shortest.
+    base_x = 0.4150  # slightly inside palm front so base cap is hidden
+    base_z = ARM_Z
+    finger_specs = [
+        # (y_offset, length, base_rad, tip_rad)
+        (-0.018, 0.045, 0.0110, 0.0065),  # index (next to thumb)
+        (-0.006, 0.055, 0.0115, 0.0070),  # middle (longest)
+        ( 0.006, 0.050, 0.0110, 0.0065),  # ring
+        ( 0.018, 0.040, 0.0100, 0.0060),  # pinky
+    ]
+    fingers = []
+    for y_off, length, b_rad, t_rad in finger_specs:
+        fp = [
+            Vector((side * base_x * T, y_off * T, base_z * T)),
+            Vector((side * (base_x + length * 0.35) * T, y_off * T, base_z * T - 0.003 * T)),
+            Vector((side * (base_x + length * 0.70) * T, y_off * T, base_z * T - 0.006 * T)),
+            Vector((side * (base_x + length) * T, y_off * T, base_z * T - 0.009 * T)),
+        ]
+        fr = [b_rad * T, (b_rad - 0.0015) * T, (b_rad - 0.0025) * T, t_rad * T]
+        fingers.append(loft(fp, fr, HINT_Z, 8, 2, (True, True)))
+
+    # Thumb (kept similar to v4; placed slightly inward of v4 so it still reads
+    # as a thumb relative to the new palm front).
+    tp = [Vector((side * 0.4050 * T, -0.010 * T, ARM_Z * T + 0.004 * T)),
+          Vector((side * 0.4280 * T, -0.032 * T, ARM_Z * T + 0.002 * T)),
+          Vector((side * 0.4530 * T, -0.050 * T, ARM_Z * T - 0.001 * T)),
+          Vector((side * 0.4720 * T, -0.058 * T, ARM_Z * T - 0.003 * T))]
     thumb = loft(tp, [0.0170 * T, 0.0150 * T, 0.0125 * T, 0.0085 * T], HINT_Z, 12, 3, (True, True))
-    return palm, thumb
+
+    return palm, thumb, fingers
 
 
 def shoe_part(cx, side):
@@ -561,9 +608,12 @@ def build_body(cx, geo, spec):
     for side in (-1, 1):
         geo.add("skin", ellipsoid((side * 0.046 * T, 0.0, ARM_Z * T), 0.040 * T, 0.034 * T, 0.046 * T, 14, 10))
         geo.add("skin", arm_part(cx, side, 0.0, 1.0, 0.0), arm=True)
-        palm, thumb = hand_parts(cx, side)
+        # v5: hand_parts returns (palm, thumb, fingers); add all with arm=True.
+        palm, thumb, fingers = hand_parts(cx, side)
         geo.add("skin", palm, arm=True)
         geo.add("skin", thumb, arm=True)
+        for f in fingers:
+            geo.add("skin", f, arm=True)
         geo.add("skin", leg_part(cx, side, 0.0, 1.0, 0.0))
         geo.add("shoes", shoe_part(cx, side))
 
@@ -604,9 +654,16 @@ def build_outfit(cx, geo, spec):
         geo.add("clothes_bottom", loft(path, rad, HINT_Y, 32, 3, (True, True)))
         geo.add("clothes_accent", loft([Vector((0, 0, 0.150 * T)), Vector((0, 0, 0.166 * T))], [(0.189 * T * cx.bw, 0.151 * T * cx.bd), (0.1885 * T * cx.bw, 0.1505 * T * cx.bd)], HINT_Y, 32, 1, (False, False)))
     else:
-        prows = [(0.610, 0.084, 0.059), (0.560, 0.095, 0.065), (0.510, 0.099, 0.067),
-                 (0.470, 0.097, 0.066), (0.430, 0.094, 0.060), (0.400, 0.088, 0.054),
-                 (0.375, 0.070, 0.046), (0.355, 0.040, 0.034)]
+        # v5: trousers pelvis taper ends at z=0.470 (top of trouser leg shells)
+        # with rx >= 0.099 so the silhouette is continuous into the leg shells
+        # below. The taper no longer extends down to z=0.355 with a narrow
+        # bottom — that produced the dark "hip crease" where the conical pelvis
+        # ended against the cylindrical leg shells.
+        prows = [(0.610, 0.084, 0.059),
+                 (0.560, 0.095, 0.065),
+                 (0.510, 0.099, 0.067),
+                 (0.490, 0.099, 0.066),
+                 (0.470, 0.099, 0.060)]
         ppath = [Vector((0.0, 0.0, z * T)) for z, a, b in prows]
         prad = [(a * T * cx.bw, b * T * cx.bd) for z, a, b in prows]
         geo.add("clothes_bottom", loft(ppath, prad, HINT_Y, 30, 4, (True, True)))
