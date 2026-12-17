@@ -24,12 +24,14 @@ TORSO = [
 
 # v5: arm shortened ~5% (shoulder x unchanged, wrist moved inward) and forearm
 # thickened slightly (wrist/hand radii kept close to v4 so the hand still fits).
+# v6: unchanged.
 ARM = [
     (0.0600, 0.0260), (0.0953, 0.0340), (0.1395, 0.0320), (0.2058, 0.0300),
     (0.2597, 0.0280), (0.3030, 0.0270), (0.3516, 0.0210), (0.3887, 0.0185),
 ]
 
 # v5: HAND kept as a reference constant; v5 hand_parts no longer consumes HAND.
+# v6: unchanged.
 HAND = [
     (0.3995, 0.024, 0.019), (0.4274, 0.031, 0.017), (0.4646, 0.033, 0.016),
     (0.4971, 0.027, 0.015), (0.5204, 0.017, 0.011), (0.5297, 0.007, 0.007),
@@ -49,6 +51,10 @@ SHOE = [
 ]
 
 ARM_Z = 0.755
+
+# v6: hard triangle budget per character GLB (was 26,000 in the v5 brief and
+# three characters shipped over it). The builder reports a breach loudly.
+TRIS_BUDGET = 26000
 
 
 def clamp(v, a=0.0, b=1.0):
@@ -236,6 +242,13 @@ class Geo:
     def tris(self):
         return sum(len(f) - 2 for f in self.faces)
 
+    def tris_by_material(self):
+        per = {}
+        for f, m in zip(self.faces, self.fmat):
+            name = self.mats[m]
+            per[name] = per.get(name, 0) + (len(f) - 2)
+        return per
+
 
 def make_material(name, color, roughness=0.62, metallic=0.0, specular=0.3):
     lin = (srgb_to_linear(color[0]), srgb_to_linear(color[1]), srgb_to_linear(color[2]))
@@ -337,6 +350,7 @@ def hand_parts(cx, side):
     their bases sit slightly inside the palm so the base cap is hidden.
     The thumb is kept similar to v4.
     All meshes are tagged arm=True so they follow the arm pose rotation.
+    v6: unchanged (the brief says keep the v5 hands).
     """
     T = cx.T
     # Palm: 3-point tapered loft, x from 0.380 to 0.420 (overlaps arm wrist at 0.3887).
@@ -360,8 +374,8 @@ def hand_parts(cx, side):
         # (y_offset, length, base_rad, tip_rad)
         (-0.018, 0.045, 0.0110, 0.0065),  # index (next to thumb)
         (-0.006, 0.055, 0.0115, 0.0070),  # middle (longest)
-        ( 0.006, 0.050, 0.0110, 0.0065),  # ring
-        ( 0.018, 0.040, 0.0100, 0.0060),  # pinky
+        (0.006, 0.050, 0.0110, 0.0065),  # ring
+        (0.018, 0.040, 0.0100, 0.0060),  # pinky
     ]
     fingers = []
     for y_off, length, b_rad, t_rad in finger_specs:
@@ -472,14 +486,119 @@ def head_shell(cx, keep, off_fn, drop_fn=None):
     return nv, nf
 
 
-def hairline_z(p):
-    w = clamp((p.y + 0.4) / 0.7)
-    front = 0.58 - 0.45 * (abs(p.x)) ** 2
-    back = -0.35
-    zl = front * (1.0 - w) + back * w
-    if abs(p.x) > 0.55 and abs(p.y) < 0.55:
-        zl = max(zl, 0.16)
-    return zl
+# ---------------------------------------------------------------------------
+# v6: hair
+#
+# v5 built the hair by carving the head's own 44x28 face grid (head_shell with
+# a hairline predicate). Two defects came out of that:
+#   1. the hairline was a stair-stepped polyline - the "stepped blocks" across
+#      the forehead in the v5 proofs (miep, booth, character-male-a, player_1865),
+#   2. the hair stood off the scalp by the full offset right up to its edge,
+#      so the boundary read as a floating lip.
+#
+# v6 builds the hair as its own smooth cap:
+#   * the boundary is one smooth closed curve around the head (hairline_curve),
+#   * the surface follows the skull curve (same ellipsoid + head_deform as the
+#     head itself), offset along the skull normal,
+#   * the offset tapers to 18% at the boundary so the edge lies on the scalp,
+#   * under a kepi the offset falls to zero above the band so the hair cannot
+#     push through the crown.
+# ---------------------------------------------------------------------------
+
+
+def hairline_curve(a):
+    """v6: the hairline as one smooth closed curve around the head.
+
+    a = 0 at the character's right ear, +pi/2 at the back of the head,
+    -pi/2 at the front. Returns the boundary height in head radii above the
+    head centre.
+
+    The sideburn is a smooth bump either side of the ears (v5 used a hard
+    `max(zl, 0.16)` test that left a step where the sideburn band met the
+    back of the head).
+    """
+    ex = 0.88 * math.cos(a)
+    ey = 0.94 * math.sin(a)
+    # the front hairline dips towards the temples, the back sits low
+    w = clamp((ey + 0.4) / 0.7)
+    front = 0.58 - 0.45 * (abs(ex) ** 2)
+    zl = front * (1.0 - w) + (-0.35) * w
+    # sideburns: smooth bump either side of the ears
+    t = a
+    while t > math.pi:
+        t -= TAU
+    while t < -math.pi:
+        t += TAU
+    side = max(math.exp(-((t / 0.60) ** 2)), math.exp(-(((t - math.pi) / 0.60) ** 2)))
+    return zl + (0.16 - zl) * side
+
+
+def hair_cap(cx, ncols=36, nrows=6, afro=False, under_hat=False):
+    """v6: hair as its own smooth cap over the skull (see the note above)."""
+    r = cx.r
+    cz = cx.cz
+    deform = head_deform(r)
+    verts = []
+    faces = []
+    th_top = 0.05
+    for j in range(ncols):
+        a = TAU * j / ncols
+        zb = clamp(hairline_curve(a), -0.98, 0.98)
+        th_end = math.acos(zb / 1.08)
+        for k in range(nrows):
+            th = th_top + (th_end - th_top) * k / (nrows - 1)
+            rel = Vector((math.sin(th) * math.cos(a) * 0.88 * r,
+                          math.sin(th) * math.sin(a) * 0.94 * r,
+                          math.cos(th) * 1.08 * r))
+            rel = Vector(deform(rel.x, rel.y, rel.z))
+            nrm = Vector((rel.x / (r * r * 0.88 * 0.88),
+                          rel.y / (r * r * 0.94 * 0.94),
+                          rel.z / (r * r * 1.08 * 1.08))).normalized()
+            rp = Vector((rel.x / r, rel.y / r, rel.z / r))
+            if afro:
+                base = 0.20 + 0.04 * clamp(rp.z)
+            else:
+                base = 0.055 + 0.035 * clamp(rp.z) + 0.03 * clamp(-rp.y - 0.3) * clamp(rp.z)
+            # taper the offset at the boundary so the hair edge lies on the scalp
+            taper = clamp((th_end - th) / 0.30)
+            off = base * (0.18 + 0.82 * taper)
+            if under_hat:
+                # under the kepi the hair must not push through the crown. The
+                # ramp is smooth (0.85r -> 0.95r) so it cannot introduce a step
+                # of its own; the fringe below 0.58r is untouched.
+                off *= clamp((0.95 - rp.z) / 0.10)
+            verts.append(rel + nrm * (off * r) + Vector((0.0, 0.0, cz)))
+    for k in range(nrows - 1):
+        for j in range(ncols):
+            j2 = (j + 1) % ncols
+            faces.append((k * ncols + j, (k + 1) * ncols + j, (k + 1) * ncols + j2, k * ncols + j2))
+    top = len(verts)
+    # v6: the pole must sit above the first ring, not below it. The first ring
+    # carries the full hair offset, so the pole is placed at the same offset
+    # above the crown - otherwise the crown of the head reads as a dimple.
+    pole_base = (0.20 + 0.04) if afro else (0.055 + 0.035)
+    if under_hat:
+        pole_base = 0.0
+    verts.append(Vector((0.0, 0.0, cz + (1.08 + pole_base) * r)))
+    for j in range(ncols):
+        j2 = (j + 1) % ncols
+        faces.append((top, j, j2))
+    return verts, faces
+
+
+def build_hair(cx, geo, spec):
+    r = cx.r
+    cz = cx.cz
+    style = spec.get("hair", "short")
+    if spec.get("game_attire") or style in ("none", "bald"):
+        return
+    under_hat = bool(spec.get("hat")) and not spec.get("game_attire")
+    geo.add("hair", hair_cap(cx, afro=(style == "afro"), under_hat=under_hat))
+    if style == "long":
+        path = [Vector((0, 0.58 * r, cz + 0.30 * r)), Vector((0, 0.66 * r, cz - 0.50 * r)), Vector((0, 0.62 * r, cz - 1.20 * r)), Vector((0, 0.56 * r, cz - 1.80 * r))]
+        geo.add("hair", loft(path, [(0.90 * r, 0.34 * r), (0.96 * r, 0.30 * r), (0.90 * r, 0.26 * r), (0.70 * r, 0.20 * r)], HINT_Y, 20, 4, (True, True)))
+    elif style == "bun":
+        geo.add("hair", ellipsoid((0, 0.55 * r, cz + 0.78 * r), 0.38 * r, 0.36 * r, 0.34 * r, 16, 10))
 
 
 def build_face(cx, geo, spec):
@@ -492,7 +611,6 @@ def build_face(cx, geo, spec):
     for side in (-1, 1):
         ex = side * eye_dx
         zf = front_y(cx, ex, ez)
-        ellipsoid_eye = None
         geo.add("eye_white", ellipsoid((ex, zf + eye_r * 0.35, ez), eye_r * 0.85, eye_r * 0.18, eye_r * 0.80, 20, 12))
         ir = eye_r * 0.58
         geo.add("eye_iris", ellipsoid((ex, zf + eye_r * 0.22, ez), ir, ir * 0.12, ir * 0.95, 16, 8))
@@ -539,22 +657,20 @@ def build_face(cx, geo, spec):
         geo.add("glasses_frame", tube([(-0.12 * r, fy, ez + 0.05 * r), (0.0, fy - 0.02 * r, ez + 0.09 * r), (0.12 * r, fy, ez + 0.05 * r)], [0.022 * r] * 3, 6, 3))
 
 
-def build_hair(cx, geo, spec):
-    r = cx.r
-    cz = cx.cz
-    style = spec.get("hair", "short")
-    if spec.get("game_attire") or style in ("none", "bald"):
-        return
-    keep = lambda p: p.z > hairline_z(p)
-    if style == "afro":
-        geo.add("hair", head_shell(cx, keep, lambda p: 0.20 + 0.04 * clamp(p.z)))
-        return
-    geo.add("hair", head_shell(cx, keep, lambda p: 0.055 + 0.035 * clamp(p.z) + 0.03 * clamp(-p.y - 0.3) * clamp(p.z)))
-    if style == "long":
-        path = [Vector((0, 0.58 * r, cz + 0.30 * r)), Vector((0, 0.66 * r, cz - 0.50 * r)), Vector((0, 0.62 * r, cz - 1.20 * r)), Vector((0, 0.56 * r, cz - 1.80 * r))]
-        geo.add("hair", loft(path, [(0.90 * r, 0.34 * r), (0.96 * r, 0.30 * r), (0.90 * r, 0.26 * r), (0.70 * r, 0.20 * r)], HINT_Y, 20, 4, (True, True)))
-    elif style == "bun":
-        geo.add("hair", ellipsoid((0, 0.55 * r, cz + 0.78 * r), 0.38 * r, 0.36 * r, 0.34 * r, 16, 10))
+# ---------------------------------------------------------------------------
+# v6: hat
+#
+# v5 put the kepi band at cz + 0.42r with a 0.865r accent band and a peak that
+# ran from y = -0.80r to y = -1.40r. The band therefore sat across the
+# eyebrows (the brow tube tops out at cz + 0.443r) and the peak reached 6 cm
+# in front of the face, so the hat read as a plate over the eyes (parker,
+# sergeant, grant, player_1865 in the v5 proofs).
+#
+# v6: band lifted to cz + 0.52r, band radius pulled in to 0.855r, peak
+# shortened to y = -0.72r .. -1.12r and dropped so its lower lip clears the
+# brows, and the whole hat drops from 32 to 16 segments (it is a smooth
+# dome - the cut is invisible at play distance and buys triangle budget).
+# ---------------------------------------------------------------------------
 
 
 def build_hat(cx, geo, spec):
@@ -569,12 +685,54 @@ def build_hat(cx, geo, spec):
         geo.add("hat", loft([Vector((0, 0, z0 + 0.02 * r)), Vector((0, 0, z0 + 0.60 * r))], [0.76 * r, 0.74 * r], HINT_Y, 32, 1))
         geo.add("clothes_accent", loft([Vector((0, 0, z0 + 0.03 * r)), Vector((0, 0, z0 + 0.17 * r))], [0.915 * r, 0.912 * r], HINT_Y, 32, 1, (False, False)))
     else:
-        z0 = cz + 0.42 * r
-        pts = [Vector((0, 0.02 * r, z0)), Vector((0, 0.02 * r, z0 + 0.35 * r)), Vector((0, 0.02 * r, z0 + 0.70 * r)), Vector((0, 0.00, z0 + 0.78 * r))]
-        geo.add("hat", loft(pts, [0.84 * r, 0.85 * r, 0.88 * r, 0.88 * r], HINT_Y, 32, 3))
-        geo.add("clothes_accent", loft([Vector((0, 0.02 * r, z0 + 0.00)), Vector((0, 0.02 * r, z0 + 0.12 * r))], [0.865 * r, 0.865 * r], HINT_Y, 32, 1, (False, False)))
-        vp = [Vector((0, -0.80 * r, z0 + 0.02 * r)), Vector((0, -1.10 * r, z0 - 0.03 * r)), Vector((0, -1.40 * r, z0 - 0.09 * r))]
-        geo.add("hat", loft(vp, [(0.56 * r, 0.028 * r), (0.53 * r, 0.028 * r), (0.40 * r, 0.028 * r)], HINT_Z, 20, 3))
+        # v6: lifted clear of the brows, band pulled in, peak trimmed.
+        z0 = cz + 0.52 * r
+        pts = [Vector((0, 0.02 * r, z0)), Vector((0, 0.02 * r, z0 + 0.35 * r)),
+               Vector((0, 0.02 * r, z0 + 0.70 * r)), Vector((0, 0.00, z0 + 0.78 * r))]
+        geo.add("hat", loft(pts, [0.84 * r, 0.85 * r, 0.88 * r, 0.88 * r], HINT_Y, 16, 3))
+        geo.add("clothes_accent", loft([Vector((0, 0.02 * r, z0 + 0.00)), Vector((0, 0.02 * r, z0 + 0.12 * r))], [0.855 * r, 0.855 * r], HINT_Y, 16, 1, (False, False)))
+        vp = [Vector((0, -0.72 * r, z0 + 0.06 * r)), Vector((0, -0.96 * r, z0 + 0.02 * r)), Vector((0, -1.12 * r, z0 - 0.02 * r))]
+        geo.add("hat", loft(vp, [(0.60 * r, 0.028 * r), (0.56 * r, 0.028 * r), (0.42 * r, 0.028 * r)], HINT_Z, 12, 3))
+
+
+# ---------------------------------------------------------------------------
+# v6: beard
+#
+# v5 kept every head face below z = -0.10 and in front of y = 0.30, with a
+# rectangular hole cut out of the middle:
+#     abs(p.x) < 0.44 and -0.56 < p.z < -0.25 and p.y < -0.35
+# That rectangle was the black cut-out across bakary's mouth, the beard was a
+# flat mask over the whole lower face instead of a beard on the jaw, and the
+# full-thickness offset ran right out to the beard's edge so the edge stood
+# off the face.
+#
+# v6:
+#   * the beard follows the jawline (beardline) and stops in front of the ears
+#     (beard_back), so it hugs jaw/chin/cheeks instead of masking the face,
+#   * the mouth opening is an oval: the beard thins around the lips so the
+#     lips read through a rounded opening - no rectangle, no hard edge,
+#   * the offset tapers to 16% at the beard's boundary, so the beard's edge
+#     lies on the face instead of floating off it.
+# ---------------------------------------------------------------------------
+
+
+def beardline(x):
+    """v6: the beard's upper boundary, in head radii above the head centre.
+
+    Just under the nose at the centre, rising to a sideburn at the ear.
+    """
+    return -0.26 + 0.66 * (abs(x) ** 1.6)
+
+
+def beard_back(x, z):
+    """v6: how far back the beard reaches, in head radii.
+
+    In front of the ear at the sides, wrapping under the jaw at the bottom.
+    """
+    a = abs(x)
+    yb = 0.30 - 0.58 * clamp((0.50 - a) / 0.50)
+    yb += 0.40 * clamp((-z - 0.50) / 0.35)
+    return yb
 
 
 def build_beard(cx, geo, spec):
@@ -583,18 +741,30 @@ def build_beard(cx, geo, spec):
     r = cx.r
 
     def keep(p):
-        if p.z > -0.10 or p.y > 0.30:
+        if p.z > beardline(p.x):
             return False
-        if abs(p.x) < 0.44 and -0.56 < p.z < -0.25 and p.y < -0.35:
+        if p.y > beard_back(p.x, p.z):
             return False
         return True
 
     def off(p):
-        return 0.045 + 0.055 * clamp(-p.z - 0.4)
+        base = 0.042 + 0.030 * clamp(-p.z - 0.45)
+        # v6: taper the offset out at the beard's boundary so the edge lies on
+        # the face instead of standing off it as a floating lip.
+        t = min(clamp((beardline(p.x) - p.z) / 0.07),
+                clamp((beard_back(p.x, p.z) - p.y) / 0.06))
+        th = base * (0.16 + 0.84 * t)
+        # v6: the mouth opening is an oval, not a rectangular cut-out. The
+        # beard thins around the lips so they read through a rounded opening.
+        q = (p.x / 0.33) ** 2 + ((p.z + 0.42) / 0.085) ** 2
+        if q < 1.0:
+            th *= 0.20 + 0.80 * clamp((q - 0.50) / 0.50)
+        return th
 
     def drop(p, rr, cz):
-        if (p.z - cz) < -0.70 * rr:
-            p = Vector((p.x, p.y, p.z - 0.12 * rr))
+        rel = (p.z - cz) / rr
+        if rel < -0.70:
+            p = Vector((p.x, p.y, p.z - 0.10 * rr * clamp((-rel - 0.70) / 0.25)))
         return p
 
     geo.add("beard", head_shell(cx, keep, off, drop))
@@ -641,7 +811,11 @@ def build_outfit(cx, geo, spec):
             for zb in (0.57, 0.63, 0.69, 0.75):
                 yo, rx, ry = torso_at(zb)
                 for row in rows:
-                    geo.add("clothes_accent", ellipsoid((row * 0.022 * T, (yo - ry * cx.bd - 0.0195) * T, zb * T), 0.0055 * T, 0.0035 * T, 0.0055 * T, 8, 6))
+                    # v6: coat buttons dropped from 8x6 segments to 6x4. They
+                    # are 11 mm studs; at 80 tris each they were the single
+                    # biggest waste in the character (640 tris on grant alone,
+                    # which is most of grant's 916-tri overshoot).
+                    geo.add("clothes_accent", ellipsoid((row * 0.022 * T, (yo - ry * cx.bd - 0.0195) * T, zb * T), 0.0055 * T, 0.0035 * T, 0.0055 * T, 6, 4))
         belt_z = 0.585
         yo, rx, ry = torso_at(belt_z)
         bo = 0.013 if coat else 0.011
@@ -657,7 +831,7 @@ def build_outfit(cx, geo, spec):
         # v5: trousers pelvis taper ends at z=0.470 (top of trouser leg shells)
         # with rx >= 0.099 so the silhouette is continuous into the leg shells
         # below. The taper no longer extends down to z=0.355 with a narrow
-        # bottom — that produced the dark "hip crease" where the conical pelvis
+        # bottom - that produced the dark "hip crease" where the conical pelvis
         # ended against the cylindrical leg shells.
         prows = [(0.610, 0.084, 0.059),
                  (0.560, 0.095, 0.065),
@@ -675,7 +849,10 @@ def build_character(spec, outdir=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     H = spec.get("height", 1.72)
     if spec.get("hat") and not spec.get("game_attire"):
-        extra = 0.016
+        # v6: the kepi sits higher than v5, so the figure is scaled down a
+        # touch more to keep the character's total height (hat included) the
+        # same as the spec height.
+        extra = 0.022
     elif spec.get("hair") == "afro":
         extra = 0.012
     elif spec.get("hair") == "bun":
@@ -780,13 +957,19 @@ def stats(cx, spec):
     ys = [v.y for v in geo.verts]
     zs = [v.z for v in geo.verts]
     pv, pinfo = posed_verts(cx)
-    arm_z = [v.z for i, v in enumerate(geo.verts) if geo.arm[i]]
-    return {
+    per = geo.tris_by_material()
+    st = {
         "id": spec["id"], "height": round(max(zs), 4), "minz": round(min(zs), 5),
         "span_x": round(max(xs) - min(xs), 4), "depth_y": round(max(ys) - min(ys), 4),
         "tris": geo.tris(), "verts": len(geo.verts), "materials": geo.mats,
         "arm_axis_frac": round(ARM_Z * cx.T / max(zs), 4), "pose": pinfo,
+        "tris_by_material": per,
     }
+    if st["tris"] > TRIS_BUDGET:
+        st["over_budget"] = st["tris"] - TRIS_BUDGET
+        print("TRIS OVER BUDGET", spec["id"], st["tris"], "budget", TRIS_BUDGET,
+              json.dumps(per, sort_keys=True))
+    return st
 
 
 def export_glb(obj, path):
