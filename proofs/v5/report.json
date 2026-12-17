@@ -1,0 +1,95 @@
+{
+ "forge": "v5",
+ "rendered_views": {
+  "amina": [
+   "f",
+   "f3",
+   "b",
+   "s",
+   "k",
+   "p",
+   "p3"
+  ]
+ },
+ "all_specs_export": {
+  "columns": [
+   "id",
+   "height",
+   "tris",
+   "glb_bytes"
+  ],
+  "rows": [
+   [
+    "amina",
+    1.649,
+    19152,
+    373016
+   ],
+   [
+    "bakary",
+    1.728,
+    19944,
+    389208
+   ],
+   [
+    "salim",
+    1.709,
+    19944,
+    389200
+   ],
+   [
+    "musa",
+    1.848,
+    19944,
+    389220
+   ],
+   [
+    "parker",
+    1.812,
+    26560,
+    522104
+   ],
+   [
+    "grant",
+    1.791,
+    26916,
+    528056
+   ],
+   [
+    "booth",
+    1.799,
+    25020,
+    488372
+   ],
+   [
+    "sergeant",
+    1.771,
+    26124,
+    511872
+   ],
+   [
+    "miep",
+    1.56,
+    23608,
+    461016
+   ],
+   [
+    "player_1865",
+    1.791,
+    25804,
+    505920
+   ],
+   [
+    "character-male-a",
+    1.719,
+    24500,
+    478012
+   ]
+  ]
+ },
+ "notes": [
+  "fingers modelled (4+thumb per hand) but merge visually at render resolution",
+  "tris over 26k for parker/grant/sergeant; GLB all <= 0.6 MB",
+  "minz 0 on all"
+ ]
+}
