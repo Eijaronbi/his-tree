@@ -1,0 +1,798 @@
+{
+ "bone_count": 65,
+ "bones": [
+  {
+   "name": "Hips",
+   "pos": [
+    0.0,
+    0.9614,
+    0.0
+   ]
+  },
+  {
+   "name": "Spine",
+   "pos": [
+    0.0,
+    1.0534,
+    -0.0041
+   ]
+  },
+  {
+   "name": "Spine1",
+   "pos": [
+    0.0,
+    1.1557,
+    -0.0102
+   ]
+  },
+  {
+   "name": "Spine2",
+   "pos": [
+    0.0,
+    1.2631,
+    -0.0164
+   ]
+  },
+  {
+   "name": "Neck",
+   "pos": [
+    0.0,
+    1.4574,
+    -0.0307
+   ]
+  },
+  {
+   "name": "Head",
+   "pos": [
+    0.0,
+    1.5116,
+    -0.0082
+   ]
+  },
+  {
+   "name": "HeadTop_End",
+   "pos": [
+    0.0,
+    1.8,
+    0.0123
+   ]
+  },
+  {
+   "name": "LeftShoulder",
+   "pos": [
+    0.046,
+    1.4144,
+    -0.0307
+   ]
+  },
+  {
+   "name": "LeftArm",
+   "pos": [
+    0.1759,
+    1.4144,
+    -0.0348
+   ]
+  },
+  {
+   "name": "LeftForeArm",
+   "pos": [
+    0.4469,
+    1.4144,
+    -0.0348
+   ]
+  },
+  {
+   "name": "LeftHand",
+   "pos": [
+    0.6975,
+    1.4144,
+    -0.0348
+   ]
+  },
+  {
+   "name": "LeftHandThumb1",
+   "pos": [
+    0.726,
+    1.399,
+    -0.0039
+   ]
+  },
+  {
+   "name": "LeftHandThumb2",
+   "pos": [
+    0.758,
+    1.3848,
+    0.0186
+   ]
+  },
+  {
+   "name": "LeftHandThumb3",
+   "pos": [
+    0.7841,
+    1.3741,
+    0.034
+   ]
+  },
+  {
+   "name": "LeftHandThumb4",
+   "pos": [
+    0.8055,
+    1.3658,
+    0.0447
+   ]
+  },
+  {
+   "name": "LeftHandIndex1",
+   "pos": [
+    0.8019,
+    1.418,
+    -0.0027
+   ]
+  },
+  {
+   "name": "LeftHandIndex2",
+   "pos": [
+    0.8434,
+    1.418,
+    -0.0004
+   ]
+  },
+  {
+   "name": "LeftHandIndex3",
+   "pos": [
+    0.8731,
+    1.4168,
+    0.0008
+   ]
+  },
+  {
+   "name": "LeftHandIndex4",
+   "pos": [
+    0.898,
+    1.4156,
+    0.0008
+   ]
+  },
+  {
+   "name": "LeftHandMiddle1",
+   "pos": [
+    0.8055,
+    1.4192,
+    -0.0253
+   ]
+  },
+  {
+   "name": "LeftHandMiddle2",
+   "pos": [
+    0.8505,
+    1.4192,
+    -0.0253
+   ]
+  },
+  {
+   "name": "LeftHandMiddle3",
+   "pos": [
+    0.8826,
+    1.418,
+    -0.0253
+   ]
+  },
+  {
+   "name": "LeftHandMiddle4",
+   "pos": [
+    0.9099,
+    1.4168,
+    -0.0253
+   ]
+  },
+  {
+   "name": "LeftHandRing1",
+   "pos": [
+    0.8007,
+    1.4168,
+    -0.0478
+   ]
+  },
+  {
+   "name": "LeftHandRing2",
+   "pos": [
+    0.8399,
+    1.4168,
+    -0.049
+   ]
+  },
+  {
+   "name": "LeftHandRing3",
+   "pos": [
+    0.8695,
+    1.4156,
+    -0.0502
+   ]
+  },
+  {
+   "name": "LeftHandRing4",
+   "pos": [
+    0.8944,
+    1.4144,
+    -0.0502
+   ]
+  },
+  {
+   "name": "LeftHandPinky1",
+   "pos": [
+    0.7924,
+    1.4121,
+    -0.0692
+   ]
+  },
+  {
+   "name": "LeftHandPinky2",
+   "pos": [
+    0.8233,
+    1.4121,
+    -0.0716
+   ]
+  },
+  {
+   "name": "LeftHandPinky3",
+   "pos": [
+    0.8458,
+    1.4109,
+    -0.0727
+   ]
+  },
+  {
+   "name": "LeftHandPinky4",
+   "pos": [
+    0.866,
+    1.4097,
+    -0.0727
+   ]
+  },
+  {
+   "name": "RightShoulder",
+   "pos": [
+    -0.046,
+    1.4144,
+    -0.0307
+   ]
+  },
+  {
+   "name": "RightArm",
+   "pos": [
+    -0.1759,
+    1.4144,
+    -0.0348
+   ]
+  },
+  {
+   "name": "RightForeArm",
+   "pos": [
+    -0.4469,
+    1.4144,
+    -0.0348
+   ]
+  },
+  {
+   "name": "RightHand",
+   "pos": [
+    -0.6975,
+    1.4144,
+    -0.0348
+   ]
+  },
+  {
+   "name": "RightHandThumb1",
+   "pos": [
+    -0.726,
+    1.399,
+    -0.0039
+   ]
+  },
+  {
+   "name": "RightHandThumb2",
+   "pos": [
+    -0.758,
+    1.3848,
+    0.0186
+   ]
+  },
+  {
+   "name": "RightHandThumb3",
+   "pos": [
+    -0.7841,
+    1.3741,
+    0.034
+   ]
+  },
+  {
+   "name": "RightHandThumb4",
+   "pos": [
+    -0.8055,
+    1.3658,
+    0.0447
+   ]
+  },
+  {
+   "name": "RightHandIndex1",
+   "pos": [
+    -0.8019,
+    1.418,
+    -0.0027
+   ]
+  },
+  {
+   "name": "RightHandIndex2",
+   "pos": [
+    -0.8434,
+    1.418,
+    -0.0004
+   ]
+  },
+  {
+   "name": "RightHandIndex3",
+   "pos": [
+    -0.8731,
+    1.4168,
+    0.0008
+   ]
+  },
+  {
+   "name": "RightHandIndex4",
+   "pos": [
+    -0.898,
+    1.4156,
+    0.0008
+   ]
+  },
+  {
+   "name": "RightHandMiddle1",
+   "pos": [
+    -0.8055,
+    1.4192,
+    -0.0253
+   ]
+  },
+  {
+   "name": "RightHandMiddle2",
+   "pos": [
+    -0.8505,
+    1.4192,
+    -0.0253
+   ]
+  },
+  {
+   "name": "RightHandMiddle3",
+   "pos": [
+    -0.8826,
+    1.418,
+    -0.0253
+   ]
+  },
+  {
+   "name": "RightHandMiddle4",
+   "pos": [
+    -0.9099,
+    1.4168,
+    -0.0253
+   ]
+  },
+  {
+   "name": "RightHandRing1",
+   "pos": [
+    -0.8007,
+    1.4168,
+    -0.0478
+   ]
+  },
+  {
+   "name": "RightHandRing2",
+   "pos": [
+    -0.8399,
+    1.4168,
+    -0.049
+   ]
+  },
+  {
+   "name": "RightHandRing3",
+   "pos": [
+    -0.8695,
+    1.4156,
+    -0.0502
+   ]
+  },
+  {
+   "name": "RightHandRing4",
+   "pos": [
+    -0.8944,
+    1.4144,
+    -0.0502
+   ]
+  },
+  {
+   "name": "RightHandPinky1",
+   "pos": [
+    -0.7924,
+    1.4121,
+    -0.0692
+   ]
+  },
+  {
+   "name": "RightHandPinky2",
+   "pos": [
+    -0.8233,
+    1.4121,
+    -0.0716
+   ]
+  },
+  {
+   "name": "RightHandPinky3",
+   "pos": [
+    -0.8458,
+    1.4109,
+    -0.0727
+   ]
+  },
+  {
+   "name": "RightHandPinky4",
+   "pos": [
+    -0.866,
+    1.4097,
+    -0.0727
+   ]
+  },
+  {
+   "name": "LeftUpLeg",
+   "pos": [
+    0.0951,
+    0.9051,
+    0.0
+   ]
+  },
+  {
+   "name": "LeftLeg",
+   "pos": [
+    0.1002,
+    0.5114,
+    0.0123
+   ]
+  },
+  {
+   "name": "LeftFoot",
+   "pos": [
+    0.1043,
+    0.09,
+    -0.0286
+   ]
+  },
+  {
+   "name": "LeftToeBase",
+   "pos": [
+    0.1043,
+    0.0307,
+    0.0869
+   ]
+  },
+  {
+   "name": "LeftToe_End",
+   "pos": [
+    0.1043,
+    0.0307,
+    0.179
+   ]
+  },
+  {
+   "name": "RightUpLeg",
+   "pos": [
+    -0.0951,
+    0.9051,
+    0.0
+   ]
+  },
+  {
+   "name": "RightLeg",
+   "pos": [
+    -0.1002,
+    0.5114,
+    0.0123
+   ]
+  },
+  {
+   "name": "RightFoot",
+   "pos": [
+    -0.1043,
+    0.09,
+    -0.0286
+   ]
+  },
+  {
+   "name": "RightToeBase",
+   "pos": [
+    -0.1043,
+    0.0307,
+    0.0869
+   ]
+  },
+  {
+   "name": "RightToe_End",
+   "pos": [
+    -0.1043,
+    0.0307,
+    0.179
+   ]
+  }
+ ],
+ "clip_durations": {
+  "a1-locomotion": {
+   "Walk": {
+    "duration": 1.06,
+    "channels": 53
+   },
+   "Slow Walk": {
+    "duration": 1.4,
+    "channels": 53
+   },
+   "Brisk Walk": {
+    "duration": 0.9,
+    "channels": 53
+   },
+   "Jog": {
+    "duration": 0.8,
+    "channels": 53
+   },
+   "Run": {
+    "duration": 0.7,
+    "channels": 53
+   },
+   "Sprint": {
+    "duration": 0.56,
+    "channels": 53
+   },
+   "Walk Backward": {
+    "duration": 1.14,
+    "channels": 53
+   },
+   "Strafe Left": {
+    "duration": 0.96,
+    "channels": 53
+   },
+   "Strafe Right": {
+    "duration": 0.96,
+    "channels": 53
+   },
+   "Crouch Walk": {
+    "duration": 1.5,
+    "channels": 53
+   },
+   "Turn Left 90": {
+    "duration": 1.3,
+    "channels": 53
+   },
+   "Turn Right 90": {
+    "duration": 1.3,
+    "channels": 53
+   },
+   "Turn 180": {
+    "duration": 1.9,
+    "channels": 53
+   },
+   "Walk Start": {
+    "duration": 2.12,
+    "channels": 53
+   },
+   "Walk Stop": {
+    "duration": 2.12,
+    "channels": 53
+   }
+  },
+  "a2-idles": {
+   "Idle": {
+    "duration": 3.2,
+    "channels": 53
+   },
+   "Breathing Idle": {
+    "duration": 4.4,
+    "channels": 53
+   },
+   "Look Around": {
+    "duration": 6,
+    "channels": 53
+   },
+   "Weight Shift": {
+    "duration": 7,
+    "channels": 53
+   },
+   "Arms Crossed": {
+    "duration": 5,
+    "channels": 53
+   },
+   "Hands On Hips": {
+    "duration": 5,
+    "channels": 53
+   },
+   "Bored": {
+    "duration": 7,
+    "channels": 53
+   },
+   "Tired": {
+    "duration": 2.6,
+    "channels": 53
+   },
+   "Nervous": {
+    "duration": 2.4,
+    "channels": 53
+   },
+   "Phone Idle": {
+    "duration": 3.2,
+    "channels": 53
+   }
+  },
+  "a7-unarmed-combat": {
+   "Fight Idle": {
+    "duration": 0.8,
+    "channels": 53
+   },
+   "Punch": {
+    "duration": 1.3,
+    "channels": 53
+   },
+   "Punch Combo": {
+    "duration": 1.9,
+    "channels": 53
+   },
+   "Front Kick": {
+    "duration": 1.5,
+    "channels": 53
+   },
+   "Roundhouse Kick": {
+    "duration": 1.7,
+    "channels": 53
+   },
+   "Block": {
+    "duration": 1.4,
+    "channels": 53
+   },
+   "Dodge": {
+    "duration": 1.3,
+    "channels": 53
+   },
+   "Hit Front": {
+    "duration": 1.4,
+    "channels": 53
+   },
+   "Hit Back": {
+    "duration": 1.4,
+    "channels": 53
+   },
+   "Knock Down": {
+    "duration": 4.6,
+    "channels": 53
+   },
+   "Death Backward": {
+    "duration": 3.2,
+    "channels": 53
+   },
+   "Death Forward": {
+    "duration": 3.2,
+    "channels": 53
+   }
+  },
+  "a8-weapon-combat": {
+   "Sword Idle": {
+    "duration": 3,
+    "channels": 53
+   },
+   "Sword Slash": {
+    "duration": 1.3,
+    "channels": 53
+   },
+   "Sword Thrust": {
+    "duration": 1.2,
+    "channels": 53
+   },
+   "Sword Block": {
+    "duration": 1.5,
+    "channels": 53
+   },
+   "Pistol Idle": {
+    "duration": 3,
+    "channels": 53
+   },
+   "Pistol Aim": {
+    "duration": 3,
+    "channels": 53
+   },
+   "Pistol Shoot": {
+    "duration": 0.8,
+    "channels": 53
+   },
+   "Pistol Reload": {
+    "duration": 2.4,
+    "channels": 53
+   },
+   "Rifle Idle": {
+    "duration": 3,
+    "channels": 53
+   },
+   "Rifle Aim": {
+    "duration": 3,
+    "channels": 53
+   },
+   "Rifle Shoot": {
+    "duration": 0.6,
+    "channels": 53
+   },
+   "Rifle Reload": {
+    "duration": 2.6,
+    "channels": 53
+   },
+   "Bow Draw": {
+    "duration": 3,
+    "channels": 53
+   },
+   "Bow Shoot": {
+    "duration": 2.2,
+    "channels": 53
+   }
+  }
+ },
+ "clip_map": [
+  {
+   "target": "idle",
+   "source_pack": "a2-idles",
+   "source_clip": "Idle",
+   "source_duration": 3.2,
+   "target_duration": 2.0,
+   "loop": true
+  },
+  {
+   "target": "walk",
+   "source_pack": "a1-locomotion",
+   "source_clip": "Walk",
+   "source_duration": 1.06,
+   "target_duration": 1.0,
+   "loop": true
+  },
+  {
+   "target": "run",
+   "source_pack": "a1-locomotion",
+   "source_clip": "Run",
+   "source_duration": 0.7,
+   "target_duration": 0.66,
+   "loop": true
+  },
+  {
+   "target": "attack",
+   "source_pack": "a7-unarmed-combat",
+   "source_clip": "Punch",
+   "source_duration": 1.3,
+   "target_duration": 0.5,
+   "loop": false
+  },
+  {
+   "target": "hit",
+   "source_pack": "a7-unarmed-combat",
+   "source_clip": "Hit Front",
+   "source_duration": 1.4,
+   "target_duration": 0.4,
+   "loop": false
+  },
+  {
+   "target": "death",
+   "source_pack": "a7-unarmed-combat",
+   "source_clip": "Death Backward",
+   "source_duration": 3.2,
+   "target_duration": 1.8,
+   "loop": false
+  },
+  {
+   "target": "talk",
+   "source_pack": "a2-idles",
+   "source_clip": "Look Around",
+   "source_duration": 6.0,
+   "target_duration": 1.6,
+   "loop": true
+  }
+ ],
+ "notes": "bones are the vinish.dev 65-bone Mixamo-named skeleton; rest positions in metres for a ~1.8m mannequin, T-pose facing +Z."
+}
