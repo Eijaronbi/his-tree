@@ -21,6 +21,7 @@ export class ThirdPersonController {
     this.frozen = false;
     this.airborne = false;
     this.actions = {};
+    this._action = null;
     this.walkPhase = 0;
     this.speed = 0;
     this.dashTime = 0;
@@ -105,12 +106,20 @@ export class ThirdPersonController {
   }
 
   _play(action, weight = 1) {
-    if (!action) return;
+    if (!action || action === this._action) return;
+    const prev = this._action;
+    this._action = action;
     for (const key of Object.keys(this.actions)) {
-      if (this.actions[key] !== action) this.actions[key].setEffectiveWeight(0);
+      const other = this.actions[key];
+      if (other === action) continue;
+      if (other === prev) other.fadeOut(0.18);
+      else other.stop();
     }
+    action.reset();
+    action.setEffectiveTimeScale(1);
     action.setEffectiveWeight(weight);
     action.fadeIn(0.18);
+    action.play();
   }
 
   dash(direction = null) {

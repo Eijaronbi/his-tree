@@ -421,6 +421,7 @@ function setAvatar(kind) {
   mixer = new THREE.AnimationMixer(model || rig);
   controller.mixer = mixer;
   controller.actions = {};
+  controller._action = null;
   controller.walkAction = null;
   controller.runAction = null;
   controller.idleAction = null;
